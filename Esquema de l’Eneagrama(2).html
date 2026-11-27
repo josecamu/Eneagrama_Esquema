@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Esquema de l’Eneagrama</title>
+<style>
+:root{--bg:#f3efe6;--surface:#fffdf8;--ink:#23201c;--muted:#6b645a;--line:#cfc6b4;
+--c-inst:#b5532f;--c-emo:#2f6f6a;--c-ment:#5a4a9a;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1916;--surface:#26231f;--ink:#f1ebdf;--muted:#a79f90;--line:#4a443b;--c-inst:#e08a64;--c-emo:#5fb5ad;--c-ment:#a597e0}}
+:root[data-theme="dark"]{--bg:#1b1916;--surface:#26231f;--ink:#f1ebdf;--muted:#a79f90;--line:#4a443b;--c-inst:#e08a64;--c-emo:#5fb5ad;--c-ment:#a597e0}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Georgia,"Times New Roman",serif;line-height:1.55}
+main{max-width:1000px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:clamp(1.8rem,5vw,2.6rem);margin:0 0 4px;font-weight:600}
+.sub{color:var(--muted);margin:0 0 20px;max-width:60ch}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.tabs button{font:inherit;font-size:.9rem;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:6px 14px;cursor:pointer}
+.tabs button[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.tabs button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:760px){.grid{grid-template-columns:1fr}}
+svg{width:100%;height:auto;max-width:460px;display:block;margin:0 auto}
+.node{cursor:pointer}
+.node circle{stroke-width:3;fill:var(--surface);transition:fill .15s}
+.node text{font:600 20px Georgia,serif;fill:var(--ink);pointer-events:none}
+.node:hover circle,.node.on circle{fill:currentColor}
+.node.on text,.node:hover text{fill:var(--surface)}
+.node:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin:12px 0 0;font-size:.9rem;justify-content:center}
+.legend span::before{content:"";display:inline-block;width:11px;height:11px;border-radius:50%;background:currentColor;margin-right:6px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px}
+.panel h2{margin:0 0 2px;font-size:1.5rem}
+.panel .centre{margin:0 0 14px;font-size:.95rem;color:var(--muted)}
+.panel h3{margin:16px 0 6px;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 14px}
+dt{font-weight:600}dd{margin:0}
+.arrows{font-size:.9rem;margin:0}
+.k{display:inline-block;width:22px;border-top:3px solid var(--c-emo);vertical-align:middle;margin-right:6px}
+.k.s{border-top:3px dashed var(--c-inst)}
+section.more{margin-top:32px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.card h3{margin:0 0 8px;font-size:1.05rem}
+.card p,.card li{font-size:.95rem;margin:0 0 6px}
+.card ul{padding-left:18px;margin:0}
+</style>
+</head>
+<body>
+<main>
+<h1>L’Eneagrama</h1>
+<p class="sub">Sistema de tipologia de la personalitat amb nou patrons de pensament, emoció i conducta. Toca un tipus del cercle per veure’n el detall.</p>
+
+<div class="tabs" role="group" aria-label="Agrupa els tipus per">
+<button data-m="centres" aria-pressed="true">Centres</button>
+<button data-m="actitud" aria-pressed="false">Tríada d’actitud</button>
+<button data-m="horney" aria-pressed="false">Tríada hornevaniana</button>
+</div>
+
+<div class="grid">
+<div>
+<svg viewBox="0 0 400 400" role="img" aria-label="Cercle de l’Eneagrama amb nou punts">
+<circle cx="200" cy="200" r="150" fill="none" stroke="var(--line)" stroke-width="2"/>
+<g id="lines" stroke="var(--line)" stroke-width="1.5" fill="none"></g>
+<g id="sel" stroke-width="3.5" fill="none" stroke-linecap="round"></g>
+<g id="nodes"></g>
+</svg>
+<div class="legend" id="legend"></div>
+</div>
+<div class="panel" id="panel" aria-live="polite"></div>
+</div>
+
+<section class="more" id="more"></section>
+<p class="sub" style="margin-top:24px">Origen: arrels en tradicions antigues; Gurdjieff el va portar a Occident, Ichazo el va desenvolupar als anys 60 i Naranjo el va vincular amb la psicologia moderna. Té escassa validació científica davant dels Cinc Grans: és una eina de reflexió, no una diagnosi ni una etiqueta rígida.</p>
+</main>
+
+<script>
+var T=[
+{n:1,nom:"El Perfeccionista",c:"inst",des:"Ser íntegre i correcte",por:"Ser defectuós o corrupte",pas:"Ira / ressentiment",int:7,des2:4,w:["idealista i reservat","servicial i més càlid"],lv:["Savi, just i realista","Crític i perfeccionista","Intolerant i obsessiu"]},
+{n:2,nom:"L’Ajudant",c:"emo",des:"Ser estimat",por:"No ser volgut",pas:"Orgull",int:4,des2:8,w:["principista i més seriós","ambiciós i sociable"],lv:["Altruista i generós","Possessiu; vol ser necessari","Manipulador i victimista"]},
+{n:3,nom:"El Triomfador",c:"emo",des:"Sentir-se valuós pels seus èxits",por:"Ser un fracassat",pas:"Vanitat",int:6,des2:9,w:["encisador i orientat a les persones","introspectiu i més reservat"],lv:["Autèntic i admirable","Competitiu; cuida la imatge","Enganyós i vengatiu"]},
+{n:4,nom:"L’Individualista",c:"emo",des:"Ser únic i autèntic",por:"No tenir identitat pròpia",pas:"Enveja",int:1,des2:2,w:["expressiu i ambiciós","cerebral i reservat"],lv:["Creatiu i inspirat","Dramàtic i autoabsorbit","Desesperat i autodestructiu"]},
+{n:5,nom:"L’Investigador",c:"ment",des:"Ser competent i entendre",por:"Ser inútil o envaït",pas:"Avarícia",int:8,des2:7,w:["creatiu i sensible","metòdic i cautelós"],lv:["Visionari i perceptiu","Distant i hiperanalític","Aïllat i desconnectat"]},
+{n:6,nom:"El Lleial",c:"ment",des:"Tenir seguretat i suport",por:"Quedar-se sense guia ni protecció",pas:"Por",int:9,des2:3,w:["analític i independent","sociable i enginyós"],lv:["Valent i fiable","Dubtós i defensiu","Desconfiat i dependent"]},
+{n:7,nom:"L’Entusiasta",c:"ment",des:"Ser feliç i satisfet",por:"Sentir-se atrapat en el dolor",pas:"Gola",int:5,des2:1,w:["cordial i responsable","enèrgic i assertiu"],lv:["Agraït i ple de goig","Dispers i impulsiu","Desbordat i evasiu"]},
+{n:8,nom:"El Desafiador",c:"inst",des:"Protegir-se i controlar la seva vida",por:"Ser dominat o vulnerable",pas:"Luxúria / excés",int:2,des2:5,w:["expansiu i aventurer","tranquil i protector"],lv:["Magnànim i protector","Dominant i desafiant","Implacable i intimidador"]},
+{n:9,nom:"El Pacificador",c:"inst",des:"Tenir pau interior i harmonia",por:"Conflicte i separació",pas:"Peresa",int:3,des2:6,w:["directe i enèrgic","ordenat i idealista"],lv:["Receptiu i en pau","Complaent i evasiu","Passiu i desconnectat"]}];
+var CN={inst:"Centre instintiu",emo:"Centre emocional",ment:"Centre mental"};
+var K=["inst","emo","ment"];
+var M={
+centres:[["Instintiu (8, 9, 1)",[8,9,1]],["Emocional (2, 3, 4)",[2,3,4]],["Mental (5, 6, 7)",[5,6,7]]],
+actitud:[["Positius (2, 7, 9)",[2,7,9]],["Competents (1, 3, 5)",[1,3,5]],["Reactius (4, 6, 8)",[4,6,8]]],
+horney:[["Assertius (3, 7, 8)",[3,7,8]],["Retirats (4, 5, 9)",[4,5,9]],["Complaents (1, 2, 6)",[1,2,6]]]};
+var NS="http://www.w3.org/2000/svg",cx=200,cy=200,r=150,cur=1,mode="centres";
+function P(n){var a=n*40*Math.PI/180;return[cx+r*Math.sin(a),cy-r*Math.cos(a)]}
+function mk(parent,a,b,attrs){var p=P(a),q=P(b),e=document.createElementNS(NS,"line");
+e.setAttribute("x1",p[0]);e.setAttribute("y1",p[1]);e.setAttribute("x2",q[0]);e.setAttribute("y2",q[1]);
+for(var k in attrs)e.setAttribute(k,attrs[k]);parent.appendChild(e)}
+var L=document.getElementById("lines"),S=document.getElementById("sel"),N=document.getElementById("nodes");
+[[9,3],[3,6],[6,9],[1,4],[4,2],[2,8],[8,5],[5,7],[7,1]].forEach(function(s){mk(L,s[0],s[1],{})});
+T.forEach(function(t){
+var p=P(t.n%9),g=document.createElementNS(NS,"g");
+g.setAttribute("class","node");g.setAttribute("tabindex","0");g.setAttribute("role","button");
+g.setAttribute("aria-label","Tipus "+t.n+": "+t.nom);
+g.innerHTML='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="22" stroke="currentColor"/><text x="'+p[0]+'" y="'+(p[1]+7)+'" text-anchor="middle">'+t.n+'</text>';
+g.addEventListener("click",function(){show(t.n)});
+g.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();show(t.n)}});
+t.el=g;N.appendChild(g)});
+function setMode(m){
+mode=m;
+document.querySelectorAll(".tabs button").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.m===m)});
+var lg=document.getElementById("legend");lg.innerHTML="";
+M[m].forEach(function(g,i){
+var s=document.createElement("span");s.style.color="var(--c-"+K[i]+")";s.textContent=g[0];lg.appendChild(s);
+g[1].forEach(function(n){T[n-1].el.style.color="var(--c-"+K[i]+")"})});
+show(cur)}
+var X={
+1:{v:"Serenitat",e:"Aporta rigor, ètica i atenció al detall.",r:"Pot ser exigent o crític amb els altres.",b:"L’autocrítica constant i la dificultat d’acceptar l’error."},
+2:{v:"Humilitat",e:"Crea clima de suport i cuida l’equip.",r:"Dona molt, però pot esperar reconeixement a canvi.",b:"Ignorar les pròpies necessitats i voler ser imprescindible."},
+3:{v:"Veracitat",e:"Orienta cap als objectius i mou l’equip a l’acció.",r:"Pot prioritzar la feina i la imatge sobre l’emoció.",b:"Confondre el valor personal amb els resultats."},
+4:{v:"Equanimitat",e:"Aporta creativitat i sensibilitat estètica.",r:"Busca profunditat; pot viure intensament les distàncies.",b:"Comparar-se i fixar-se en allò que falta."},
+5:{v:"Desapego",e:"Aporta anàlisi, coneixement i independència.",r:"Necessita espai; pot semblar distant.",b:"Retirar-se i acumular informació abans d’actuar."},
+6:{v:"Coratge",e:"Detecta riscos i és fiable i compromès.",r:"Lleial, però pot dubtar o posar a prova l’altre.",b:"Anticipar escenaris negatius i desconfiar de la pròpia autoritat."},
+7:{v:"Sobrietat",e:"Genera idees, optimisme i energia.",r:"Alegre i divertit; pot evitar converses difícils.",b:"Fugir del malestar saltant a noves opcions."},
+8:{v:"Innocència",e:"Lidera amb decisió i protegeix l’equip.",r:"Directe i protector; pot resultar intens o dominant.",b:"Mostrar-se fort per no revelar vulnerabilitat."},
+9:{v:"Acció",e:"Concilia, escolta i rebaixa tensions.",r:"Acollidor; pot evitar el conflicte i ajornar-se.",b:"Diluir-se en l’entorn i posposar el que vol."}};
+var EM={inst:"ira i control",emo:"vergonya i imatge",ment:"por i ansietat"};
+function more(t){
+var same=T.filter(function(x){return x.c===t.c}).map(function(x){return x.n}).join(", ");
+var gs=function(m){var o="";M[m].forEach(function(g){if(g[1].indexOf(t.n)>-1)o=g[0]});return o};
+var x=X[t.n];
+var cards=[
+["Centre",["<b>"+CN[t.c]+"</b> ("+same+")","Emoció dominant: "+EM[t.c]+"."]],
+["Conceptes clau",["<b>Ales:</b> "+t.n+"w"+(t.n===1?9:t.n-1)+" i "+t.n+"w"+(t.n===9?1:t.n+1)+".","<b>Integració:</b> "+t.n+" → "+t.int+". <b>Estrès:</b> "+t.n+" → "+t.des2+".","<b>Virtut:</b> "+x.v+"."]],
+["Tríades",["<b>Actitud:</b> "+gs("actitud")+".","<b>Hornevaniana:</b> "+gs("horney")+"."]],
+["Usos",["<b>Autoconeixement:</b> treballar la passió ("+t.pas.toLowerCase()+") i la virtut ("+x.v.toLowerCase()+").","<b>En equip:</b> "+x.e,"<b>En relacions:</b> "+x.r]],
+["Punt cec",[x.b,"Per al tipus "+t.n+", l’estrès porta cap al comportament del "+t.des2+"."]]];
+document.getElementById("more").innerHTML=cards.map(function(c){return '<div class="card"><h3>'+c[0]+'</h3><ul>'+c[1].map(function(i){return '<li>'+i+'</li>'}).join("")+'</ul></div>'}).join("")}
+function show(n){
+cur=n;var t=T[n-1];
+T.forEach(function(x){x.el.classList.toggle("on",x===t)});
+S.innerHTML="";
+mk(S,t.n%9===0?9:t.n,t.int,{stroke:"var(--c-emo)"});
+mk(S,t.n,t.des2,{stroke:"var(--c-inst)","stroke-dasharray":"2 8"});
+var gr="";M[mode].forEach(function(g){if(g[1].indexOf(n)>-1)gr=g[0]});
+var c=mode==="centres"?CN[t.c]:gr;
+document.getElementById("panel").innerHTML=
+'<h2>Tipus '+t.n+': '+t.nom+'</h2><p class="centre">'+CN[t.c]+(mode==="centres"?'':' · '+gr)+'</p>'+
+'<dl><dt>Desig bàsic</dt><dd>'+t.des+'</dd><dt>Por bàsica</dt><dd>'+t.por+'</dd><dt>Passió</dt><dd>'+t.pas+'</dd></dl>'+
+'<h3>Ales</h3><dl><dt>'+t.n+'w'+(t.n===1?9:t.n-1)+'</dt><dd>'+t.w[0]+'</dd><dt>'+t.n+'w'+(t.n===9?1:t.n+1)+'</dt><dd>'+t.w[1]+'</dd></dl>'+
+'<h3>Nivells de salut</h3><dl><dt>Saludable</dt><dd>'+t.lv[0]+'</dd><dt>Mitjà</dt><dd>'+t.lv[1]+'</dd><dt>No saludable</dt><dd>'+t.lv[2]+'</dd></dl>'+
+'<h3>Fletxes</h3><p class="arrows"><span class="k"></span>Creixement (integració): '+t.n+' → '+t.int+'<br><span class="k s"></span>Estrès (desintegració): '+t.n+' → '+t.des2+'</p>';
+more(t);
+try{history.replaceState(null,"","#tipus-"+n)}catch(e){}}
+document.querySelectorAll(".tabs button").forEach(function(b){b.addEventListener("click",function(){setMode(b.dataset.m)})});
+(function(){var m=/tipus-([1-9])/.exec(location.hash);if(m)cur=+m[1]})();
+setMode("centres");
+</script>
+</body>
+</html>
